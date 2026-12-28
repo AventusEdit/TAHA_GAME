@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Taha Games | Pixel Adventure — نسخه مود ⚡</title>
+<style>
+:root{--bg:#090d1c;--panel:#141b31;--cyan:#59e1e8;--gold:#ffd166;--text:#f4f7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#1d3154 0,#090d1c 55%);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px}
+.wrap{width:min(920px,100%)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:clamp(20px,4vw,30px);letter-spacing:.3px}.brand span{color:var(--cyan)}
+.tag{font-size:12px;color:#aab8d6;border:1px solid #344463;border-radius:99px;padding:7px 12px}.tag.mod{color:var(--gold);border-color:#7a6527}
+.card{background:linear-gradient(145deg,#17223d,#10172a);border:1px solid #2a3a5d;border-radius:22px;padding:clamp(12px,3vw,24px);box-shadow:0 20px 70px #0008}
+.card+.card{margin-top:14px}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;color:#b9c8e5;flex-wrap:wrap;gap:8px}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#0b1224;border:1px solid #2a3a5d;border-radius:12px;padding:8px 12px}.stat b{color:var(--gold)}
+.stage{position:relative;overflow:hidden;border-radius:16px;border:2px solid #344c70;background:#8dd9e9;aspect-ratio:16/9;min-height:210px}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#081126b8;text-align:center;padding:18px}
+.panel{max-width:440px;background:#111b31ed;border:1px solid #476184;border-radius:18px;padding:22px;box-shadow:0 12px 40px #0006}.panel h1{margin:0 0 8px;font-size:clamp(23px,5vw,36px)}.panel p{color:#c3d0e8;line-height:1.8;font-size:14px;margin:8px 0 18px}
+button{border:0;border-radius:12px;padding:12px 20px;font:700 15px Tahoma;cursor:pointer;background:var(--cyan);color:#071321;box-shadow:0 5px 0 #2699a2}button:active{transform:translateY(3px);box-shadow:0 2px 0 #2699a2}.secondary{background:#263653;color:#edf5ff;box-shadow:0 5px 0 #17243b}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px}.hint{font-size:12px;color:#9eafce;line-height:1.7}.pad{display:flex;gap:9px;direction:ltr}.pad button{width:55px;height:48px;padding:0;font-size:21px;touch-action:none}.jump{min-width:94px!important;font-size:14px!important}
+/* ─── مرکز مودها ─── */
+.modhead{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.modhead .t{font-size:17px;font-weight:900;color:var(--gold)}
+.modhead .chev{color:#9eafce;font-size:14px;transition:.2s}
+.modcard.collapsed .chev{transform:rotate(180deg)}
+.modbody{margin-top:16px;display:grid;gap:14px}
+.modcard.collapsed .modbody{display:none}
+.mlabel{font-size:12px;color:#9eafce;margin-bottom:7px}
+.modgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.modbtn{background:#263653;color:#edf5ff;box-shadow:0 5px 0 #17243b;padding:12px 10px;font-size:14px;text-align:right}
+.modbtn.active{background:var(--gold);color:#3a2800;box-shadow:0 5px 0 #b98d1f}
+.modbtn .st{display:block;font-size:11px;font-weight:400;opacity:.75;margin-top:3px}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.act{background:#31446b;color:#edf5ff;box-shadow:0 5px 0 #1d2a47;padding:10px 16px;font-size:13px}
+.sliderrow{display:flex;align-items:center;gap:12px}
+.sliderrow input[type=range]{flex:1;accent-color:var(--cyan);min-width:120px}
+.lvlnum{background:#0b1224;border:1px solid #2a3a5d;border-radius:10px;padding:6px 12px;color:var(--gold);font-weight:900;font-size:15px;min-width:84px;text-align:center}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.swatch{width:36px;height:36px;border-radius:11px;padding:0;box-shadow:0 4px 0 #0006;border:2px solid #ffffff2e}
+.swatch.active{border-color:#fff;transform:scale(1.12)}
+footer{text-align:center;color:#7183a5;font-size:11px;margin-top:14px}
+@media(max-width:560px){header{margin-bottom:10px}.topline{font-size:11px}.controls{align-items:flex-start;flex-direction:column}.pad{width:100%;justify-content:center}.pad button{flex:1;max-width:80px}.jump{max-width:130px!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">TAHA <span>GAMES</span></div><div class="tag mod">⚡ نسخه مود · بازی مرورگری</div></header>
+<main class="card">
+<div class="topline"><div>🕹️ PIXEL ADVENTURE</div><div class="stats"><div class="stat">سکه: <b id="coins">۰</b></div><div class="stat">مجموع: <b id="total">۰</b></div><div class="stat">مرحله: <b id="level">۱</b></div></div></div>
+<div class="stage"><canvas id="game" width="800" height="450" aria-label="بازی دوبعدی پلتفرمر"></canvas>
+<div class="overlay" id="overlay"><div class="panel"><h1>ماجراجویی پیکسلی</h1><p>سکه‌ها را جمع کن، از روی موانع بپر و به پرچم پایان برس!<br>با کلیدهای جهت‌دار یا دکمه‌های لمسی بازی کن.</p><button id="start">شروع بازی</button></div></div></div>
+<div class="controls"><div class="hint">کامپیوتر: ← → حرکت، Space یا W پرش<br>میانبرها: M مودها · P توقف · R ریست مرحله</div><div class="pad"><button id="left" class="secondary" aria-label="چپ">◀</button><button id="right" class="secondary" aria-label="راست">▶</button><button id="jump" class="jump">پرش ⤒</button></div></div>
+</main>
+<section class="card modcard" id="modcard">
+<div class="modhead" id="modhead"><div class="t">🛠️ مرکز مودها</div><div class="chev">▼</div></div>
+<div class="modbody">
+ <div><div class="mlabel">مودها — با کلیک روشن/خاموش می‌شوند:</div><div class="modgrid">
+  <button class="modbtn" data-mod="infJump">🕊️ پرش بی‌نهایت<span class="st">حتی در هوا می‌توانی بپری (نگه‌دار = پرواز)</span></button>
+  <button class="modbtn" data-mod="magnet">🧲 آهنربای سکه<span class="st">سکه‌های اطراف به سمتت می‌آیند</span></button>
+  <button class="modbtn" data-mod="speed">⚡ سرعت ×۲<span class="st">دو برابر سریع‌تر بدو</span></button>
+  <button class="modbtn" data-mod="lowGrav">🌙 گرانش کم<span class="st">مثل ماه بپر</span></button>
+ </div></div>
+ <div class="row">
+  <button class="secondary" id="master">🔥 همه مودها</button>
+  <button class="act" id="skip">🏁 برو به پرچم</button>
+  <button class="act" id="pause">⏸ توقف</button>
+  <button class="act" id="restart">🔄 ریست مرحله</button>
+ </div>
+ <div><div class="mlabel">انتخاب مرحله (۱ تا ۵۰):</div><div class="sliderrow"><input type="range" id="lvl" min="1" max="50" value="1" step="1"><div class="lvlnum" id="lvlnum">۱ / ۵۰</div></div></div>
+ <div><div class="mlabel">رنگ قهرمان:</div><div class="swatches">
+  <button class="swatch active" data-color="#263a8b" style="background:#263a8b" aria-label="آبی"></button>
+  <button class="swatch" data-color="#c0392b" style="background:#c0392b" aria-label="قرمز"></button>
+  <button class="swatch" data-color="#1e8449" style="background:#1e8449" aria-label="سبز"></button>
+  <button class="swatch" data-color="#7d3c98" style="background:#7d3c98" aria-label="بنفش"></button>
+  <button class="swatch" data-color="#b7950b" style="background:#b7950b" aria-label="طلایی"></button>
+  <button class="swatch" data-color="#212f3d" style="background:#212f3d" aria-label="مشکی"></button>
+ </div></div>
+</div>
+</section>
+<footer>نسخه مود‌شده · ساخته‌شده برای Taha Games ⚡</footer>
+</div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d'),overlay=document.getElementById('overlay'),coinText=document.getElementById('coins'),totalText=document.getElementById('total'),startBtn=document.getElementById('start'),pauseBtn=document.getElementById('pause'),slider=document.getElementById('lvl'),lvlnum=document.getElementById('lvlnum'),modcard=document.getElementById('modcard');
+const fa=n=>String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+let running=false,keys={},coins=0,frame=0,won=false,levelIndex=0,totalCoins=0,modPaused=false,playerColor='#263a8b';
+const mods={infJump:false,magnet:false,speed:false,lowGrav:false};
+const player={x:65,y:320,w:30,h:38,vx:0,vy:0,on:false};
+// ۵۰ مرحله با مسیرها و جای سکه‌های متفاوت
+const levels=Array.from({length:50},(_,n)=>{
+ const difficulty=n+1;
+ const xs=[105,225,345,465,585,700];
+ const baseYs=[330,300,340,285,325,335];
+ const platforms=[{x:0,y:395,w:800,h:55}];
+ const coins=[];
+ xs.forEach((x,i)=>{
+   const shift=((n*17+i*23)%5-2)*9;
+   const y=Math.max(255,Math.min(350,baseYs[i]+shift));
+   const width=Math.max(70,102-Math.floor(n/10)*5-((n+i)%3)*4);
+   platforms.push({x,y,w:width,h:18});
+   coins.push({x:x+Math.floor(width/2),y:y-38});
+ });
+ // هر چند مرحله یک سکه اضافه روی مسیر پایانی
+ if(n%4===3) coins.push({x:755,y:355});
+ return {platforms,coins,flag:{x:755,y:285}};
+});
+let platforms=levels[0].platforms,pickups=levels[0].coins.map(p=>({...p,taken:false})),flag=levels[0].flag;
+function loadLevel(){const l=levels[levelIndex];platforms=l.platforms;pickups=l.coins.map(p=>({...p,taken:false}));flag=l.flag;document.getElementById('level').textContent=fa(levelIndex+1)+' / ۵۰';slider.value=levelIndex+1;lvlnum.textContent=fa(levelIndex+1)+' / ۵۰'}
+function reset(){player.x=65;player.y=320;player.vx=player.vy=0;coins=0;won=false;loadLevel();coinText.textContent='۰'}
+function draw(){
+ ctx.clearRect(0,0,800,450);
+ let sky=ctx.createLinearGradient(0,0,0,450);sky.addColorStop(0,'#79c9ec');sky.addColorStop(1,'#d7f3ed');ctx.fillStyle=sky;ctx.fillRect(0,0,800,450);
+ // distant hills
+ ctx.fillStyle='#78b9a6';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(i*210+40,390,125,Math.PI,0);ctx.fill()}
+ // clouds
+ ctx.fillStyle='#ffffffaa';for(let i=0;i<4;i++){let x=(i*230+((frame*.25)%900))%900-70;ctx.beginPath();ctx.arc(x,75+i%2*45,22,0,7);ctx.arc(x+25,68+i%2*45,28,0,7);ctx.arc(x+53,78+i%2*45,19,0,7);ctx.fill()}
+ platforms.forEach((p,i)=>{ctx.fillStyle='#76523c';ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#48a85d';ctx.fillRect(p.x,p.y,p.w,7);ctx.fillStyle='#9a704e';for(let x=p.x+12;x<p.x+p.w;x+=25)ctx.fillRect(x,p.y+13,9,4)});
+ pickups.forEach(p=>{if(!p.taken){ctx.fillStyle='#ffcb45';ctx.beginPath();ctx.arc(p.x,p.y,10,0,7);ctx.fill();ctx.strokeStyle='#d88a20';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff3a6';ctx.fillRect(p.x-2,p.y-6,3,7)}});
+ // flag
+ ctx.fillStyle='#65452e';ctx.fillRect(flag.x,flag.y,6,60);ctx.fillStyle='#ff5d70';ctx.beginPath();ctx.moveTo(flag.x+6,flag.y);ctx.lineTo(flag.x+48,flag.y+13);ctx.lineTo(flag.x+6,flag.y+26);ctx.fill();
+ // حلقه آهنربا
+ if(mods.magnet){ctx.strokeStyle='#ffd16666';ctx.lineWidth=3;ctx.setLineDash([10,8]);ctx.beginPath();ctx.arc(player.x+15,player.y+19,170,0,7);ctx.stroke();ctx.setLineDash([])}
+ // player
+ ctx.fillStyle=playerColor;ctx.fillRect(player.x,player.y+10,player.w,player.h-10);ctx.fillStyle='#ffd2a1';ctx.fillRect(player.x+5,player.y,22,18);ctx.fillStyle=playerColor;ctx.fillRect(player.x+3,player.y-4,24,8);ctx.fillStyle='#17213d';ctx.fillRect(player.x+19,player.y+7,4,4);ctx.fillStyle='#f2f5ff';ctx.fillRect(player.x+4,player.y+player.h-2,10,7);ctx.fillRect(player.x+19,player.y+player.h-2,10,7);
+ // نشان مود
+ ctx.font='900 24px Tahoma,Arial';ctx.textAlign='right';ctx.fillStyle='#0b122470';ctx.fillText('MOD ⚡',784,46);ctx.textAlign='left';
+}
+function update(){
+ if(!running)return;
+ if(modPaused){draw();requestAnimationFrame(update);return}
+ frame++;
+ const sp=mods.speed?8:4;
+ player.vx=(keys.right?sp:0)-(keys.left?sp:0);player.x+=player.vx;
+ player.vy+=mods.lowGrav?.3:.55;
+ if(mods.infJump&&keys.jump&&player.vy>-7)player.vy=-7;
+ player.y+=player.vy;player.on=false;
+ platforms.forEach(p=>{if(player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h<=p.y+20&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.on=true}});
+ player.x=Math.max(0,Math.min(770,player.x));
+ if(mods.magnet)pickups.forEach(p=>{if(!p.taken){const dx=player.x+15-p.x,dy=player.y+19-p.y,d=Math.hypot(dx,dy);if(d>0.5&&d<170){p.x+=dx/d*6.5;p.y+=dy/d*6.5}}});
+ const rad=mods.magnet?42:27;
+ pickups.forEach(p=>{if(!p.taken&&Math.hypot(player.x+15-p.x,player.y+19-p.y)<rad){p.taken=true;coins++;coinText.textContent=fa(coins)}});
+ if(player.y>470){player.x=65;player.y=320;player.vy=0}
+ if(player.x+player.w>flag.x&&player.y+player.h>flag.y){running=false;won=true;totalCoins+=coins;totalText.textContent=fa(totalCoins);overlay.style.display='flex';if(levelIndex<levels.length-1){overlay.querySelector('h1').textContent='آفرین! مرحله '+fa(levelIndex+1)+' تمام شد 🎉';overlay.querySelector('p').textContent='تو '+fa(coins)+' سکه جمع کردی. آماده مرحله بعدی هستی؟';startBtn.textContent='مرحله بعد'}else{overlay.querySelector('h1').textContent='قهرمان بازی شدی! 🏆';overlay.querySelector('p').textContent='همه ۵۰ مرحله را تمام کردی و در مجموع '+fa(totalCoins)+' سکه گرفتی. دوباره بازی می‌کنی؟';startBtn.textContent='شروع دوباره'}}
+ draw();requestAnimationFrame(update);
+}
+function start(){if(won&&levelIndex<levels.length-1){levelIndex++}else if(won&&levelIndex===levels.length-1){levelIndex=0;totalCoins=0;totalText.textContent='۰'}reset();overlay.style.display='none';running=true;requestAnimationFrame(update)}
+// ─── توابع مود ───
+function ensureRunning(){won=false;modPaused=false;pauseBtn.textContent='⏸ توقف';if(!running){overlay.style.display='none';running=true;requestAnimationFrame(update)}}
+function jumpToLevel(i){ensureRunning();levelIndex=Math.max(0,Math.min(levels.length-1,i));startBtn.textContent='شروع بازی';reset()}
+function restartLevel(){ensureRunning();startBtn.textContent='شروع بازی';reset()}
+function skipToFlag(){if(won&&levelIndex<levels.length-1){levelIndex++}else if(won){levelIndex=0;totalCoins=0;totalText.textContent='۰'}ensureRunning();startBtn.textContent='شروع بازی';reset();player.x=flag.x-25;player.y=flag.y-95;player.vx=0;player.vy=0}
+function togglePause(){if(!running&&!modPaused)return;modPaused=!modPaused;pauseBtn.textContent=modPaused?'▶ ادامه':'⏸ توقف'}
+function toggleModPanel(){modcard.classList.toggle('collapsed')}
+startBtn.addEventListener('click',start);
+document.querySelectorAll('.modbtn[data-mod]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.mod;mods[k]=!mods[k];b.classList.toggle('active',mods[k])}));
+document.getElementById('master').addEventListener('click',()=>{const on=!(mods.infJump&&mods.magnet&&mods.speed&&mods.lowGrav);Object.keys(mods).forEach(k=>mods[k]=on);document.querySelectorAll('.modbtn[data-mod]').forEach(b=>b.classList.toggle('active',on))});
+document.getElementById('skip').addEventListener('click',skipToFlag);
+document.getElementById('restart').addEventListener('click',restartLevel);
+pauseBtn.addEventListener('click',togglePause);
+document.getElementById('modhead').addEventListener('click',toggleModPanel);
+slider.addEventListener('input',()=>{lvlnum.textContent=fa(slider.value)+' / ۵۰'});
+slider.addEventListener('change',()=>{jumpToLevel(+slider.value-1);slider.blur()});
+document.querySelectorAll('.swatch').forEach(s=>s.addEventListener('click',()=>{playerColor=s.dataset.color;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('active',x===s))}));
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','ArrowUp'].includes(e.key))e.preventDefault();
+ if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
+ if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
+ if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){keys.jump=true;if(!e.repeat&&(player.on||mods.infJump)){player.vy=-11;player.on=false}}
+ if(!e.repeat){const k=e.key.toLowerCase();if(k==='m')toggleModPanel();if(k==='p')togglePause();if(k==='r')restartLevel()}});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')keys.jump=false});
+function bind(id,key){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(key==='jump'){keys.jump=true;if(player.on||mods.infJump){player.vy=-11;player.on=false}}else keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{keys[key]=false}))}
+bind('left','left');bind('right','right');bind('jump','jump');draw();
+</script>
+</body></html>
